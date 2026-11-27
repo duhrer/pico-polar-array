@@ -1,9 +1,12 @@
 cmake_minimum_required(VERSION 3.13)
 
-set(NAME blinky) # *** Replace this with your project's name. ***
+set(NAME pico-polar-array)
 
-set(PICO_PLATFORM rp2350)
-set(PICO_BOARD pico2_w)
+# set(PICO_PLATFORM rp2350)
+# set(PICO_BOARD pico2_w)
+
+set(PICO_PLATFORM rp2040)
+set(PICO_BOARD pico)
 
 # Set the default build type to Debug if not specified
 if(NOT CMAKE_BUILD_TYPE)
@@ -29,8 +32,12 @@ add_compile_options(-Wall)
 
 pico_sdk_init()
 
+add_subdirectory(lib/pico_neopixels build)
+
 set(SOURCE_FILES
-    src/blinky.cpp # *** Replace this with your source files. ***
+    src/main.cpp
+    src/infrared.cpp
+    src/state.cpp
 )
 
 add_executable(${NAME}
@@ -40,9 +47,14 @@ add_executable(${NAME}
 # Pedantic warnings on for project source code only.
 set_source_files_properties(${SOURCE_FILES} PROPERTIES COMPILE_OPTIONS "-Wextra;-Wpedantic")
 
+# Include our header files.
+target_include_directories(${NAME} INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_include_directories(${NAME} INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/src/animations)
+
 target_link_libraries(${NAME}
     pico_stdlib
-    pico_cyw43_arch_none
+    pico_neopixel
+    hardware_pio
     pico_bootsel_via_double_reset
 )
 
@@ -59,20 +71,3 @@ install(FILES
 set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY OFF)
 set(CPACK_GENERATOR "ZIP" "TGZ")
 include(CPack)
-
-# Mark TinyUSB includes as system headers
-# to suppress warnings when -Wextra is set.
-if(TARGET tinyusb_common_base)
-    get_target_property(TINYUSB_INCLUDES tinyusb_common_base INTERFACE_INCLUDE_DIRECTORIES)
-    target_include_directories(tinyusb_common_base SYSTEM INTERFACE ${TINYUSB_INCLUDES})
-endif()
-
-if(TARGET tinyusb_device)
-    get_target_property(TINYUSB_INCLUDES tinyusb_device INTERFACE_INCLUDE_DIRECTORIES)
-    target_include_directories(tinyusb_device SYSTEM INTERFACE ${TINYUSB_INCLUDES})
-endif()
-
-if(TARGET tinyusb_host)
-    get_target_property(TINYUSB_INCLUDES tinyusb_host INTERFACE_INCLUDE_DIRECTORIES)
-    target_include_directories(tinyusb_host SYSTEM INTERFACE ${TINYUSB_INCLUDES})
-endif()

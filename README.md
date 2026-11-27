@@ -1,187 +1,66 @@
-# Raspberry Pi Pico Project Template
+# Pico Polar Array
 
-This repository documents Lichen Community Systems' preferred way to develop firmware for the RP2350, RP2354, and RP2040 microcontrollers using the Pico SDK.
+This repository contains code to drive a set of [WS2812 ring
+lights](https://nl.aliexpress.com/item/1005006533647337.html) using a
+microcontroller powered by a Raspberry Pi Pico or Pico 2. The behaviour of the
+lights is configured using an IR remote.
 
-This setup vendors the Pico SDK in the repository using submodules to avoid versioning issues with old firmware. However, it could be easily modified to support a global Pico SDK.
+## Hardware Requirements
 
-## Getting Started
+1. A microcontroller that uses a Pico or Pico 2 chip.
+2. A set of 241-pixel WS2812 ring lights.
+3. An IR receiver such as [this
+   one](https://www.tinytronics.nl/nl/communicatie-en-signalen/draadloos/infrarood/hx1838-ir-ontvanger-38khz).
+4. A compatible IR remote such as the "practial series ii" remote that comes
+   with inexpensive "party" bulbs.
 
-### Prerequisites
+TODO: Details about wiring up the IR receiver and lights.
 
-1. Git
-2. CMake
-3. Docker and/or the Pi Pico SDK toolchain
+## Software Requirements
 
-### Install OpenOCD, Picotool, and the Compiler Toolchain
+I currently run builds in a docker container created using the `Dockerfile`
+found in the root of this repository, which itself comes from [the template
+repository from which this project was
+created](https://github.com/lichen-community-systems/pi-pico-project-template).
 
-Raspberry Pi has provided a [Getting Started with Raspberry Pi Pico-series](https://pip-assets.raspberrypi.com/categories/610-raspberry-pi-pico/documents/RP-008276-DS-1-getting-started-with-pico.pdf) PDF that walks through the process of installing the necessary dependencies manually.
+From the root of the repository, build the container using a command like:
 
-#### Recommended: Use the Raspberry Pi Pico VS Code Extension
-
-If you use VS Code, there is a Raspberry Pi Pico extension that will automatically install or update the Pico SDK, toolchain, OpenOCD, picotool, CMake, and other necessary dependencies in ```~/.pico-sdk```.
-
-1. Open VS Code
-2. Install the official "Raspberry Pi Pico" extension from Raspberry Pi.
-3. Open the Raspberry Pi Pico Project: Quick Access panel
-4. Generate a new C/C++Pico project, which will cause the extension to install all necessary dependencies
-5. Delete the project
-6. Set your environment variables to point to the correct versions of the SDK, OpenOCD, and the ARM toolchain as described below.
-
-#### Other Ways
-
-##### Windows
-
-Nikhil Dabas provides a [Windows GUI installer for the Pico toolchain](https://www.raspberrypi.com/news/raspberry-pi-pico-windows-installer/).
-
-##### Raspberry Pi OS
-
-Raspberry Pi provides a [setup script for Raspberry Pi OS-based Linux](https://github.com/raspberrypi/pico-setup).
-
-### Clone and Update Required Submodules
-
-This project includes the Pico SDK as a git submodule. When you first clone this repository, you'll need to recursively initialize and update all submodules (and any of their submodules):
-
-```git submodule update --init --recursive```
-
-This command can be run at any time to update all submodules to their latest versions.
-
-### Set Environment Variables
-
-The following environment variables need to be set:
-
-1. ```PICO_SDK_PATH``` should point to the directory containing the version of the Pico SDK you want to use for this project.
-2. ```PICO_TOOLCHAIN_PATH``` should point to a directory containing the arm-eabi-none GCC cross-compiler. On macOS, the VS Code extension will install this in ```~/.pico-sdk/toolchain/<version>```.
-3. ```PICO_OPENOCD_PATH``` should point to a directory containing an RP2350-compatible version of OpenOCD (which should contain both the openocd binary and its scripts directory). On macOS, the VS Code extension will install this in ```~/.pico-sdk/openocd/<version>```.
-4. ```picotool_DIR``` should be set if you don't have picotool installed globally (the default if installed by the VS Code extension) and don't want it to be downloaded each time you build the project. On macOS, the VS Code extension will install picotool in ```~/.pico-sdk/picotool/<version>```
-
-#### Example Environment Variables
-
-```sh
-PICO_TOOLS_PATH=~/.pico-sdk
-export PICO_SDK_PATH=$PICO_TOOLS_PATH/sdk/2.2.0
-export PICO_TOOLCHAIN_PATH=$PICO_TOOLS_PATH/toolchain/14_2_Rel1
-export PICO_OPENOCD_PATH=$PICO_TOOLS_PATH/openocd/0.12.0+dev
-export picotool_DIR=$PICO_TOOLS_PATH/picotool/2.2.0-a4
+```
+podman build --tag pico-sdk .
 ```
 
-## Configure the Project
+You can then use commands like the following:
 
-### Configuring the Processor and Board
-
-The project name, hardware platform, and device are specified in CMakeLists.txt, and are set appropriately for a Pico 2 W. They should be customized for your project:
-
-```CMake
-set(NAME blinky)
-set(PICO_PLATFORM rp2350)
-set(PICO_BOARD pico2_w)
+```
+mkdir -p build
+cd build
+distrobox enter pico-sdk
+cmake ..
+make -j16
 ```
 
-You can also override these variables when invoking CMake with ```-DPICO_BOARD=<your board>``` and ```-DPICO_BOARD=<your platform>```
-
-### Release and Debug Builds
-
-The CMake build is set up to build optimized Debug versions by default. To build an unoptimized debug build, include ```-DPICO_DEOPTIMIZED_DEBUG=1``` when you invoke the compile script (or CMake directly). A Release build can be generated by specifying ```-DCMAKE_BUILD_TYPE=Release```.
-
-## Compilation
-
-The firmware can be compiled either in a Docker container or using a locally-installed version of the Pi Pico development toolchain. Flashing the firmware is be done locally using the Pico fork of OpenOCD.
-
-Support for building and remote debugging the firmware in VS Code is also included.
-
-### Compile Locally in the Shell
-
-Assuming the necessary toolchain is installed, a couple of scripts are provided for compiling locally:
-
-#### Compile the Firmware
-
-```sh
-./compile.sh
-```
-
-#### Flash the Firmware Using the Debug Probe
-
-```sh
-./flash-firmware.sh
-```
-
-#### Clean Up the Build Artifacts
-
-```sh
-./clean.sh
-```
-
-### Building and Debugging with VS Code
-
-You'll need a Pi Pico Probe connected to your computer, and your Pico board should also be connected via USB. The project is set up with OpenOCD acting as a debug server for arm-eabi-none-gdb running on your computer.
-
-Build tasks have been defined for building unoptimized Debug builds and Release builds.
-
-The CMake extension for VS Code has been set up as well, and can be used to invoke a build from the Command Palette by first choosing "CMake: Configure" and then "CMake: Build". See ```.vscode/settings.json``` for the CMake extension's settings.
+Once you've created binaries, flash them to a microcontroller by putting it in
+bootsel mode. For the initial flash, you will need to hold the bootsel button on
+the board and either reset or power cycle it.
 
 
-### Compile with Docker
+Once the microcontroller is in bootsel mode, it will show up as a USB drive.
+Copy the `.uf2` binary onto the drive, it will restart and load the binary.
 
-The Docker image contains the Pi Pico cross-compilation toolchain pre-installed, so you don't need to have it installed locally (unless you want use a debugger). It assumes you will bind mount the project directory as a volume in the Docker container.
+The binary built here adds support for entering bootsel mode by double-tapping
+the "reset" button, so for additional updates you have that option.
 
-#### Build the Docker Image
 
-```sh
-docker build . -t blinky
-```
+## Actually Using the Thing
 
-#### Compile the Firwmware
+When you power on the unit, it will pause to give you time to reset it before
+powering on the lights. After this initial startup period, the startup animation
+will play, after which it will enter the default mode.  You then use an IR
+remote to configure everything else.
 
-```sh
-docker run -v `pwd`:/project --rm blinky ./docker-compile.sh
-```
+TODO: Picture of series ii remote and supported functions.
 
-#### Run an interactive shell in the container
-
-```sh
-docker run -v `pwd`:/project -it --rm blinky
-```
-
-## Updating
-
-If you need to update to a newer version of the Pico SDK, here's the process for updating the submodules:
-
-### Update the pico-sdk Submodule
-
-```sh
-cd lib/pico-sdk
-
-# Fetch new tags from the pico-sdk repository
-# and check out the version you want to upgrade to.
-# After, you'll be in a detached head state.
-# That is ok.
-git fetch --tags
-git checkout <pico-sdk-release-tag-name>
-
-# Update all of Pico SDK's submodules
-git submodule update --init --recursive
-
-# Go back to the repository's top level
-# and commit the submodule's changes.
-cd ../..
-git add lib/pico-sdk
-git commit
-```
-
-### Update the Tags Used in the Dockerfile
-
-The Docker file specifies tag versions for pico-sdk and picotool. These lines should be updated accordingly:
-
-```dockerfile
-RUN git clone https://github.com/raspberrypi/pico-sdk.git --branch 2.2.0
-
-...
-
-RUN git clone https://github.com/raspberrypi/picotool.git --branch 2.2.0-a4
-```
-
-## Credits
-
-This template was created by Colin Clark of [Lichen Community Systems Worker Cooperative Canada](https://lichen.coop). It contains the blink example source code from Raspberry Pi's [pico-examples repository](https://github.com/raspberrypi/pico-examples/blob/master/blink/blink.c).
+TODO: Picture of other remote and supported functions.
 
 ## License
 

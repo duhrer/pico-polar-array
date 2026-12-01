@@ -1,0 +1,75 @@
+#ifndef _DRAW_RING_H_
+#define _DRAW_RING_H_
+
+#include "Adafruit_NeoPixel.hpp"
+
+/*
+
+    "ring" layout, where all pixels are tracked in terms of ring and index.
+    Ring 0 is the innermost ring.
+
+    0: 01 pixel,  index 240
+    1: 08 pixels, index 232-239
+    2: 12 pixels, index 220-231
+    3: 16 pixels, index 204-219
+    4: 24 pixels, index 180-203
+    5: 32 pixels, index 148-179
+    6: 40 pixels, index 108-147
+    7: 48 pixels, index 60-107
+    8: 60 pixels, index 0-59
+
+*/
+
+
+struct RingDef {
+    int start_index;
+    int end_index;
+} RindDef;
+
+const RingDef ring_defs[9] = {
+    { 240, 240 }, //  1 pixel
+    { 232, 239 }, //  8 pixels
+    { 220, 231 }, // 12 pixels
+    { 204, 219 }, // 16 pixels
+    { 180, 203 }, // 24 pixels
+    { 148, 179 }, // 32 pixels
+    { 108, 147 }, // 40 pixels
+    {  60, 107 }, // 48 pixels
+    {   0,  59 }  // 60 pixels
+};
+
+void setRingPixelColour(Adafruit_NeoPixel* neopixels, uint32_t colour, int ringIndex, int pixelIndex) {
+    RingDef ring_def = ring_defs[ringIndex];
+
+    int pixel_index = ring_def.start_index + pixelIndex;
+    if (pixel_index <= ring_def.end_index) {
+        neopixels->setPixelColor(pixel_index, colour);
+    }
+}
+
+uint32_t getRingPixelColour(Adafruit_NeoPixel* neopixels, int ringIndex, int pixelIndex) {
+    RingDef ring_def = ring_defs[ringIndex];
+
+    int pixel_index = ring_def.start_index + pixelIndex;
+    if (pixel_index <= ring_def.end_index) {
+        return neopixels->getPixelColor(pixel_index);
+    }
+
+    return 0;
+}
+
+void fillRing(Adafruit_NeoPixel* neopixels, uint32_t colour, int ringIndex) {
+    RingDef ring_def = ring_defs[ringIndex];
+    for (int pixel_index = ring_def.start_index; pixel_index <= ring_def.end_index; pixel_index++) {
+        neopixels->setPixelColor(pixel_index, colour);
+    }    
+}
+
+void fillRingSection(Adafruit_NeoPixel* neopixels, uint32_t colour, int ringIndex, int startPixelIndex, int endPixelIndex) {
+    RingDef ring_def = ring_defs[ringIndex];
+    for (int pixel_index = ring_def.start_index + startPixelIndex; pixel_index <= ring_def.start_index + endPixelIndex; pixel_index++) {
+        neopixels->setPixelColor(pixel_index, colour);
+    }        
+}
+
+#endif /* _DRAW_RING_H_ */

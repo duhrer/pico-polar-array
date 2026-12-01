@@ -55,6 +55,7 @@ target_link_libraries(${NAME}
     pico_stdlib
     pico_neopixel
     hardware_pio
+    pico_time
     pico_bootsel_via_double_reset
 )
 

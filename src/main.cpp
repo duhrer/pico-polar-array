@@ -7,6 +7,8 @@
 #include "animation.hpp"
 #include "animations/simple.hpp"
 #include "animations/ephemeral.hpp"
+#include "animations/ring_spinner.hpp"
+#include "animations/ring_wiper.hpp"
 
 // Copied from pico-examples
 #include "nec_receive_library/nec_receive.c"
@@ -50,11 +52,14 @@
 
 // TODO: adapt work from hex unit, including polar coordinates for all lights
 
+// TODO: Pass state to animations so they can respect the brightness and other
+// common state variables.
+
 struct state state = {
     .keep_running = true,
     .is_lit = true,
     .brightness = 50,
-    .ms_between_ticks = 20
+    .ms_between_ticks = 20 // Max 50 FPS
 };
 
 #define NEOPIXELS_PIN 15
@@ -84,16 +89,21 @@ int main() {
 
     // TODO: Add startup animation to rollup
 
-    SimpleAnimation animation = SimpleAnimation();
-    AnimationNode* animation_node = new AnimationNode{&animation, nullptr};
+    SimpleAnimation simple_animation = SimpleAnimation();
+    RingSpinAnimation ring_spin_animation = RingSpinAnimation(50, false);
+
+    RingWiperAnimation ring_wiper_animation = RingWiperAnimation(4, false);
+
 
     EphemeralAnimation ephemeral_animation = EphemeralAnimation();
-    AnimationNode* ephemeral_animation_node = new AnimationNode(&ephemeral_animation, nullptr);
 
     AnimationPlayer player = AnimationPlayer();
 
-    player.addAnimationNode(animation_node);
-    player.addAnimationNode(ephemeral_animation_node);
+    player.addAnimation(&simple_animation);
+    player.addAnimation(&ring_spin_animation);
+    player.addAnimation(&ring_wiper_animation);
+    player.addAnimation(&ephemeral_animation);
+
 
     while (state.keep_running) {
         // Check for any IR inputs
@@ -108,5 +118,8 @@ int main() {
 
         sleep_ms(state.ms_between_ticks);
     }
+
+    neopixels.clear();
+    neopixels.show();
 }
 

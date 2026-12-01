@@ -7,7 +7,8 @@ class EphemeralAnimation : public Animation {
     private:
         int pixel_index = -1;
     public:
-        bool isEphemeral = true;
+        EphemeralAnimation() : Animation(1,true) {
+        }
 
         bool animate(Adafruit_NeoPixel *neopixels) override {
             pixel_index = pixel_index + 1;

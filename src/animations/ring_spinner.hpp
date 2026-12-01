@@ -10,6 +10,9 @@ class RingSpinAnimation : public Animation {
         int cycles = 0;
     public:
 
+        RingSpinAnimation(int ticks, bool ephemeral) : Animation (ticks, ephemeral) {           
+        }
+
         RingSpinAnimation() : Animation(50, false) {
         }
 

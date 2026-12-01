@@ -8,7 +8,9 @@ class RingWiperAnimation : public Animation {
     private:
         int cycles = 0;
     public:
-        int ticks_per_frame = 50; // TODO: Should be once a second, but isn't....
+
+        RingWiperAnimation(int ticks, bool ephemeral) : Animation (ticks, ephemeral) {            
+        }
 
         bool animate(Adafruit_NeoPixel *neopixels) override {
             cycles++;

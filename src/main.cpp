@@ -90,9 +90,9 @@ int main() {
     // TODO: Add startup animation to rollup
 
     SimpleAnimation simple_animation = SimpleAnimation();
-    RingSpinAnimation ring_spin_animation = RingSpinAnimation(50, false);
+    RingSpinAnimation ring_spin_animation = RingSpinAnimation(5, false);
 
-    RingWiperAnimation ring_wiper_animation = RingWiperAnimation(4, false);
+    RingWiperAnimation ring_wiper_animation = RingWiperAnimation(2, false);
 
 
     EphemeralAnimation ephemeral_animation = EphemeralAnimation();

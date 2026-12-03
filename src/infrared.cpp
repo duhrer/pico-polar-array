@@ -95,7 +95,7 @@
 
 */
 
-void respond_to_ir_input(PIO pio, int rx_sm, state* state) {
+void respond_to_ir_input(PIO pio, int rx_sm, struct State* state) {
     while (!pio_sm_is_rx_fifo_empty(pio, rx_sm)) {
         uint8_t rx_address, rx_data;
         uint32_t rx_frame = pio_sm_get(pio, rx_sm);

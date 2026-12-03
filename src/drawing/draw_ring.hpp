@@ -1,8 +1,8 @@
 #ifndef _DRAW_RING_H_
 #define _DRAW_RING_H_
 
-#include "Adafruit_NeoPixel.hpp"
-
+#include "../state.hpp"
+#include "colours.hpp"
 /*
 
     "ring" layout, where all pixels are tracked in terms of ring and index.
@@ -38,37 +38,37 @@ const RingDef ring_defs[9] = {
     {   0,  59 }  // 60 pixels
 };
 
-void setRingPixelColour(Adafruit_NeoPixel* neopixels, uint32_t colour, int ringIndex, int pixelIndex) {
+void setRingPixelColourChannels(struct State *state, struct ColourChannels colour_channels, int ringIndex, int pixelIndex) {
     RingDef ring_def = ring_defs[ringIndex];
 
     int pixel_index = ring_def.start_index + pixelIndex;
     if (pixel_index <= ring_def.end_index) {
-        neopixels->setPixelColor(pixel_index, colour);
+        state->colour_channel_buffer[pixel_index] = colour_channels;
     }
 }
 
-uint32_t getRingPixelColour(Adafruit_NeoPixel* neopixels, int ringIndex, int pixelIndex) {
+struct ColourChannels getRingPixelColourChannels(struct State *state, int ringIndex, int pixelIndex) {
     RingDef ring_def = ring_defs[ringIndex];
 
     int pixel_index = ring_def.start_index + pixelIndex;
     if (pixel_index <= ring_def.end_index) {
-        return neopixels->getPixelColor(pixel_index);
+        return state->colour_channel_buffer[pixel_index];
     }
 
-    return 0;
+    return BLACK;
 }
 
-void fillRing(Adafruit_NeoPixel* neopixels, uint32_t colour, int ringIndex) {
+void fillRing(struct State *state, struct ColourChannels colourChannels, int ringIndex) {
     RingDef ring_def = ring_defs[ringIndex];
     for (int pixel_index = ring_def.start_index; pixel_index <= ring_def.end_index; pixel_index++) {
-        neopixels->setPixelColor(pixel_index, colour);
+        state->colour_channel_buffer[pixel_index] = colourChannels;
     }    
 }
 
-void fillRingSection(Adafruit_NeoPixel* neopixels, uint32_t colour, int ringIndex, int startPixelIndex, int endPixelIndex) {
+void fillRingSection(struct State *state, struct ColourChannels colourChannels, int ringIndex, int startPixelIndex, int endPixelIndex) {
     RingDef ring_def = ring_defs[ringIndex];
     for (int pixel_index = ring_def.start_index + startPixelIndex; pixel_index <= ring_def.start_index + endPixelIndex; pixel_index++) {
-        neopixels->setPixelColor(pixel_index, colour);
+        state->colour_channel_buffer[pixel_index] = colourChannels;
     }        
 }
 

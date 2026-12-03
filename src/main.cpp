@@ -4,6 +4,10 @@
 
 #include "state.hpp"
 #include "infrared.hpp"
+
+#include "drawing/colours.hpp"
+#include "drawing/draw_buffer.hpp"
+
 #include "animation.hpp"
 #include "animations/simple.hpp"
 #include "animations/ephemeral.hpp"
@@ -55,15 +59,15 @@
 // TODO: Pass state to animations so they can respect the brightness and other
 // common state variables.
 
-struct state state = {
+struct State state = {
     .keep_running = true,
     .is_lit = true,
-    .brightness = 50,
-    .ms_between_ticks = 20 // Max 50 FPS
+    .max_brightness = 50,
+    .ms_between_ticks = 20, // Max 50 FPS
+
+    .mono_colour_channels = { 255, 0, 0}
 };
 
-#define NEOPIXELS_PIN 15
-#define TOTAL_NEOPIXELS 241
 
 Adafruit_NeoPixel neopixels = Adafruit_NeoPixel(TOTAL_NEOPIXELS, NEOPIXELS_PIN, NEO_GRB + NEO_KHZ800);
 PIO pio = pio0;
@@ -111,9 +115,11 @@ int main() {
 
 
         if (state.is_lit) {
-            // Update the current animation and display the results.
+            // Update the current animation let it draw to the state's buffer.
             // If the player returns false, we're done.
-            state.keep_running = player.process_tick(&neopixels);
+            state.keep_running = player.process_tick(&state);
+
+            draw_buffer(&state, &neopixels);            
         }
 
         sleep_ms(state.ms_between_ticks);

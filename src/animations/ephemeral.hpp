@@ -1,7 +1,9 @@
 #ifndef _ANIMATIONS_EPHEMERAL_
 #define _ANIMATIONS_EPHEMERAL_
 
+#include "../state.hpp"
 #include "../animation.hpp"
+#include "../drawing/draw_buffer.hpp"
 
 class EphemeralAnimation : public Animation {
     private:
@@ -10,10 +12,10 @@ class EphemeralAnimation : public Animation {
         EphemeralAnimation() : Animation(1,true) {
         }
 
-        bool animate(Adafruit_NeoPixel *neopixels) override {
+        bool animate(struct State *state) override {
             pixel_index = pixel_index + 1;
             if (pixel_index < 241) {
-                draw(neopixels);
+                draw(state);
                 return true;
             }
             else {
@@ -22,12 +24,13 @@ class EphemeralAnimation : public Animation {
             }
         };
 
-        void draw(Adafruit_NeoPixel *neopixels)  override {
+        void draw(struct State *state)  override {
             if (pixel_index == 0) {
-                neopixels->clear();
+                clear_buffer(state);
             }
-            neopixels->setPixelColor((uint16_t)pixel_index, neopixels->Color(50, 0, 0));
-            neopixels->show();
+
+            // TODO: Add support for rainbow mode
+            state->colour_channel_buffer[pixel_index] = state->mono_colour_channels;
         };
 };
 

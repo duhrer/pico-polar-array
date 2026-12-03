@@ -3,7 +3,10 @@
 
 #include <stdint.h>
 
-struct state {
+#include "common_constants.hpp"
+#include "drawing/colour_channels.hpp"
+
+struct State {
     // Whether to keep running
     bool keep_running;
 
@@ -11,19 +14,21 @@ struct state {
     bool is_lit;
 
     // Brightness as a percentage from 0 to 100
-    uint8_t brightness;
+    uint8_t max_brightness;
 
     // How often to process animations
     int ms_between_ticks;
 
-    // TODO: Some way to indicate the current animation and any controllable
-    // attributes of same.
+    // Selected "mono" colour, null for full colour modes.
+    struct ColourChannels mono_colour_channels;
+
+    struct ColourChannels colour_channel_buffer[TOTAL_NEOPIXELS];
 };
 
-void increase_brightness(struct state* state);
-void decrease_brightness(struct state* state);
+void increase_brightness(struct State* state);
+void decrease_brightness(struct State* state);
 
-void increase_speed(struct state* state);
-void decrease_speed(struct state* state);
+void increase_speed(struct State* state);
+void decrease_speed(struct State* state);
 
 #endif /* _STATE_H_ */

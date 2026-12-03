@@ -1,8 +1,12 @@
 #ifndef _ANIMATIONS_RING_SPINNER_
 #define _ANIMATIONS_RING_SPINNER_
 
+#include "../state.hpp"
 #include "../animation.hpp"
+
+#include "../drawing/draw_buffer.hpp"
 #include "../drawing/draw_ring.hpp"
+#include "../drawing/colours.hpp"
 
 class RingSpinAnimation : public Animation {
     private:
@@ -16,11 +20,10 @@ class RingSpinAnimation : public Animation {
         RingSpinAnimation() : Animation(50, false) {
         }
 
-        bool animate(Adafruit_NeoPixel *neopixels) override {
+        bool animate(struct State *state) override {
             cycles++;
             if (cycles >= 240) {
-                neopixels->clear();
-                neopixels->show();
+                clear_buffer(state);
                 cycles = 0;
                 return false;
             }
@@ -32,21 +35,18 @@ class RingSpinAnimation : public Animation {
                     pixel_offsets[ring_index] = proportional_offset;
                 }
 
-                draw(neopixels);
+                draw(state);
             }
 
             return true;
         };
 
-        void draw(Adafruit_NeoPixel *neopixels)  override {
-            // TODO: Make this more interesting and make it respond to
-            // brightness controls
-            uint32_t colour = neopixels->Color(0,0,128);
-
-            neopixels->clear();
+        void draw(struct State *state)  override {
+            // TODO: add handling for rainbow mode
+            clear_buffer(state);
 
             // Ring 0 is constantly lit.
-            setRingPixelColour(neopixels, colour, 0, 0);
+            setRingPixelColourChannels(state, state->mono_colour_channels, 0, 0);
 
             // Everything else moves
             for (int ring_index = 1; ring_index < 9; ring_index++) {
@@ -57,11 +57,9 @@ class RingSpinAnimation : public Animation {
 
                 int second_ring_pixel_index = (ring_pixel_index + (ring_length/2)) % ring_length;
 
-                setRingPixelColour(neopixels, colour, ring_index, ring_pixel_index);    
-                setRingPixelColour(neopixels, colour, ring_index, second_ring_pixel_index);                                
+                setRingPixelColourChannels(state, state->mono_colour_channels, ring_index, ring_pixel_index);    
+                setRingPixelColourChannels(state, state->mono_colour_channels, ring_index, second_ring_pixel_index);                                
             }
-
-            neopixels->show();
         };
 };
 

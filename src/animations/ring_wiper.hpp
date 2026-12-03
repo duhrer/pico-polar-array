@@ -1,7 +1,9 @@
 #ifndef _ANIMATIONS_RING_WIPER_
 #define _ANIMATIONS_RING_WIPER_
 
+#include "../state.hpp"
 #include "../animation.hpp"
+#include "../drawing/draw_buffer.hpp"
 #include "../drawing/draw_ring.hpp"
 
 class RingWiperAnimation : public Animation {
@@ -12,34 +14,27 @@ class RingWiperAnimation : public Animation {
         RingWiperAnimation(int ticks, bool ephemeral) : Animation (ticks, ephemeral) {            
         }
 
-        bool animate(Adafruit_NeoPixel *neopixels) override {
+        bool animate(struct State *state) override {
             cycles++;
             if (cycles >= 240) {
-                neopixels->clear();
-                neopixels->show();
+                clear_buffer(state);
                 cycles = 0;
                 return false;
             }
             else {
-                draw(neopixels);
+                draw(state);
             }
 
             return true;
         };
 
-        void draw(Adafruit_NeoPixel *neopixels)  override {
-            if ((cycles % 60) == 0) {
-                neopixels -> clear();
-            }
+        void draw(struct State *state)  override {
+            clear_buffer(state);
 
-            // TODO: Make this more interesting and make it respond to
-            // brightness controls
-            uint32_t colour = neopixels->Color(0,128,0);
-
-            neopixels->clear();
+            // TODO: Add support for rainbow mode
 
             // Ring 0 is constantly lit.
-            setRingPixelColour(neopixels, colour, 0, 0);
+            setRingPixelColourChannels(state, state->mono_colour_channels, 0, 0);
 
             // Everything else expands
             for (int ring_index = 1; ring_index < 9; ring_index++) {
@@ -48,10 +43,8 @@ class RingWiperAnimation : public Animation {
 
                 int pixels_to_light = ((100 * (cycles%61)/60) * ring_length)/100;
 
-                fillRingSection(neopixels, colour, ring_index, 0, pixels_to_light);
+                fillRingSection(state, state->mono_colour_channels, ring_index, 0, pixels_to_light);
             }
-
-            neopixels->show();
         };
 };
 

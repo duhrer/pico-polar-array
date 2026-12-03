@@ -3,6 +3,8 @@
 
 #include <list>
 
+#include "state.hpp"
+
 #include "Adafruit_NeoPixel.hpp"
 
 class Animation {
@@ -19,12 +21,12 @@ class Animation {
         }
 
         // Animate the next cel, returns true if the animation needs to keep running.
-        virtual bool animate(Adafruit_NeoPixel *neopixels) {
+        virtual bool animate(struct State* state) {
             return true;
         };
 
-        // Should be called from animate
-        virtual void draw(Adafruit_NeoPixel *neopixels) {};
+        // Must be called from animate to update buffer
+        virtual void draw(struct State* state) {};
 };
 
 // TODO: Write a rollup example that uses lists.
@@ -72,7 +74,7 @@ class AnimationPlayer {
         std::list<Animation *> animations;
     public:
         // Returns true if we should keep going, false if we're done
-        bool process_tick(Adafruit_NeoPixel* neopixels) {
+        bool process_tick(struct State* state) {
             if (animations.size() == 0) {
                 return false;
             }
@@ -81,7 +83,7 @@ class AnimationPlayer {
             Animation *current_animation = animations.front();
 
             if ((ticks % current_animation->ticks_per_frame) == 0) {
-                bool keepGoing = current_animation->animate(neopixels);
+                bool keepGoing = current_animation->animate(state);
 
                 if (!keepGoing) {
                     animations.pop_front();

@@ -1,0 +1,11 @@
+#ifndef _COMMON_CONSTANTS_H_
+#define _COMMON_CONSTANTS_H_
+
+#define NEOPIXELS_PIN 15
+#define TOTAL_NEOPIXELS 241
+
+#ifndef MAX_BRIGHTNESS
+#define MAX_BRIGHTNESS 128
+#endif
+
+#endif /* _COMMON_CONSTANTS_H_ */

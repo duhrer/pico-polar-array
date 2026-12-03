@@ -1,32 +1,37 @@
 #ifndef _ANIMATIONS_SIMPLE_
 #define _ANIMATIONS_SIMPLE_
 
+#include <cstdlib>
+
+#include "../common_constants.hpp"
+#include "../state.hpp"
 #include "../animation.hpp"
+#include "../drawing/draw_buffer.hpp"
 
 class SimpleAnimation : public Animation {
     private:
         int pixel_index = -1;
     public:
-        bool animate(Adafruit_NeoPixel *neopixels) override {
+        bool animate(struct State *state) override {
             pixel_index = pixel_index + 1;
             if (pixel_index < 241) {
-                draw(neopixels);
+                draw(state);
                 return true;
             }
             else {
-                neopixels->clear();
-                neopixels->show();
+                clear_buffer(state);
                 pixel_index = -1;
                 return false;
             }
         };
 
-        void draw(Adafruit_NeoPixel *neopixels)  override {
+        void draw(struct State *state)  override {
             if (pixel_index == 0) {
-                neopixels->clear();
+                clear_buffer(state);
             }
-            neopixels->setPixelColor((uint16_t) 241 - pixel_index, neopixels->Color(25, 25, 25));
-            neopixels->show();
+
+            // TODO: Add rainbow handling
+            state->colour_channel_buffer[TOTAL_NEOPIXELS-pixel_index] = state->mono_colour_channels;
         };
 };
 

@@ -5,6 +5,9 @@
 #include "../animation.hpp"
 #include "../drawing/draw_buffer.hpp"
 
+// Used to test the wiring for lights and to confirm that ephemeral animations
+// are only run once.
+
 class EphemeralAnimation : public Animation {
     private:
         int pixel_index = -1;

@@ -7,22 +7,23 @@
 #include "../drawing/draw_buffer.hpp"
 #include "../drawing/draw_ring.hpp"
 #include "../drawing/colours.hpp"
+#include "../drawing/colour_mix_mode.hpp"
 
-class RingSpinAnimation : public Animation {
+class RingSpinnerAnimation : public Animation {
     private:
         int pixel_offsets[9] = { 0, 0, 0, 0, 0, 0, 0, 0, 0 };
         int cycles = 0;
     public:
 
-        RingSpinAnimation(int ticks, bool ephemeral) : Animation (ticks, ephemeral) {           
+        RingSpinnerAnimation(int ticks, bool ephemeral) : Animation (ticks, ephemeral) {           
         }
 
-        RingSpinAnimation() : Animation(50, false) {
+        RingSpinnerAnimation() : Animation(5, false) {
         }
 
         bool animate(struct State *state) override {
             cycles++;
-            if (cycles >= 240) {
+            if (cycles >= 120) {
                 clear_buffer(state);
                 cycles = 0;
                 return false;
@@ -42,11 +43,14 @@ class RingSpinAnimation : public Animation {
         };
 
         void draw(struct State *state)  override {
-            // TODO: add handling for rainbow mode
-            clear_buffer(state);
+            if (cycles == 0) {
+                clear_buffer(state);
+            }
+
+            ColourChannels scaled_colour_channels = scaleColourChannels(state->mono_colour_channels, 10);
 
             // Ring 0 is constantly lit.
-            setRingPixelColourChannels(state, state->mono_colour_channels, 0, 0);
+            setRingPixelColourChannels(state, scaled_colour_channels, 0, 0, MIX_COLOURS);
 
             // Everything else moves
             for (int ring_index = 1; ring_index < 9; ring_index++) {
@@ -57,8 +61,8 @@ class RingSpinAnimation : public Animation {
 
                 int second_ring_pixel_index = (ring_pixel_index + (ring_length/2)) % ring_length;
 
-                setRingPixelColourChannels(state, state->mono_colour_channels, ring_index, ring_pixel_index);    
-                setRingPixelColourChannels(state, state->mono_colour_channels, ring_index, second_ring_pixel_index);                                
+                setRingPixelColourChannels(state, scaled_colour_channels, ring_index, ring_pixel_index, MIX_COLOURS);    
+                setRingPixelColourChannels(state, scaled_colour_channels, ring_index, second_ring_pixel_index, MIX_COLOURS);                                
             }
         };
 };

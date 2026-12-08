@@ -29,43 +29,57 @@ class Animation {
         virtual void draw(struct State* state) {};
 };
 
-// TODO: Write a rollup example that uses lists.
+// If you want a single loop of simple animations, just use a player.  If you want to
+// play multiple sub-animations once through, use a rollup.
+class RollupOnceAnimation : public Animation {
+    private:
+        std::list<Animation *> active_animations;
+        std::list<Animation *> completed_animations;
+    public:
+        bool animate(State *state) {
+            Animation *current_animation = active_animations.front();
+            bool keepAnimationRunning = current_animation -> animate(state);
 
-// struct AnimationNode {
-//     Animation* animation;
-//     AnimationNode* next = nullptr;
-// };
+            // Call draw before we reset the active animation, so that each
+            // animation always gets a last chance to draw itself.
+            draw(state);
 
-// // TODO: Make an example that uses this
-// class RollupOnceAnimation : public Animation {
-//     private:
-//         AnimationNode* active_animation_head;
-//     public:
-//         bool animate(Adafruit_NeoPixel *neopixels) {
-//             bool keepAnimationRunning = active_animation_head -> animation -> animate(neopixels);
+            if (!keepAnimationRunning) {
+                active_animations.pop_front();
+                if (!current_animation->isEphemeral) {
+                    completed_animations.push_back(current_animation);
+                }
 
-//             // Call draw before we reset the active animation, so that each
-//             // animation always gets a last chance to draw itself.
-//             draw(neopixels);
+                if (active_animations.empty()) {
+                    // We're done, reset ourselves for a future run
+                    // std::list<Animation *>
+                    // active_animations(completed_animations);
+                    // completed_animations.erase(completed_animations.begin(), completed_animations.end());
 
-//             if (keepAnimationRunning) {
-//                 return keepAnimationRunning;
-//             }
-//             else {
-//                 if (active_animation_head -> next) {
-//                     active_animation_head = active_animation_head->next;
-//                     return true;
-//                 }
-//                 else {
-//                     return false;
-//                 }
-//             }
-//         }
+                    active_animations = completed_animations;
 
-//         void draw(Adafruit_NeoPixel *neopixels) {
-//             active_animation_head -> animation -> draw(neopixels);
-//         }
-// };
+                    std::list<Animation *> completed_animations;
+
+                    keepAnimationRunning = false;
+                }
+                else {
+                    keepAnimationRunning = true;
+                }
+            }
+
+            return keepAnimationRunning;
+        }
+
+        void draw(State *state) {
+            active_animations.front()->draw(state);
+        }
+
+
+        // Add the new animation at the top of the stack.
+        void addAnimation(Animation* newAnimation) {
+            active_animations.push_front(newAnimation);
+        }
+};
 
 class AnimationPlayer {
     private:

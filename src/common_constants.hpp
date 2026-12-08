@@ -1,11 +1,20 @@
 #ifndef _COMMON_CONSTANTS_H_
 #define _COMMON_CONSTANTS_H_
 
+#ifndef IR_RX_GPIO_PIN
+#define IR_RX_GPIO_PIN 28
+#endif
+
 #define NEOPIXELS_PIN 15
 #define TOTAL_NEOPIXELS 241
 
 #ifndef MAX_BRIGHTNESS
 #define MAX_BRIGHTNESS 128
 #endif
+
+#ifndef DIM_BRIGHTNESS
+#define DIM_BRIGHTNESS 16
+#endif
+
 
 #endif /* _COMMON_CONSTANTS_H_ */

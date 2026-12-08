@@ -3,6 +3,8 @@
 
 #include "../state.hpp"
 #include "colours.hpp"
+#include "colour_mix_mode.hpp"
+
 /*
 
     "ring" layout, where all pixels are tracked in terms of ring and index.
@@ -38,13 +40,23 @@ const RingDef ring_defs[9] = {
     {   0,  59 }  // 60 pixels
 };
 
-void setRingPixelColourChannels(struct State *state, struct ColourChannels colour_channels, int ringIndex, int pixelIndex) {
+void setRingPixelColourChannels(struct State *state, struct ColourChannels colour_channels, int ringIndex, int pixelIndex, ColourMixMode mode) {
     RingDef ring_def = ring_defs[ringIndex];
 
     int pixel_index = ring_def.start_index + pixelIndex;
     if (pixel_index <= ring_def.end_index) {
-        state->colour_channel_buffer[pixel_index] = colour_channels;
+        if (mode == MIX_COLOURS) {
+            ColourChannels mixed_colour_channels = sumChannelColours(state->colour_channel_buffer[pixel_index], colour_channels);
+            state->colour_channel_buffer[pixel_index] = mixed_colour_channels;
+        }
+        else {
+            state->colour_channel_buffer[pixel_index] = colour_channels;
+        }
     }
+}
+
+void setRingPixelColourChannels(struct State *state, struct ColourChannels colour_channels, int ringIndex, int pixelIndex) {
+    setRingPixelColourChannels(state, colour_channels, ringIndex, pixelIndex, REPLACE_COLOURS);
 }
 
 struct ColourChannels getRingPixelColourChannels(struct State *state, int ringIndex, int pixelIndex) {

@@ -7,8 +7,6 @@
 
 #include "Adafruit_NeoPixel.hpp"
 
-const struct ColourChannels BLACK = { 0, 0, 0 };
-
 void draw_buffer(State* state, Adafruit_NeoPixel* neopixels) {
     for (int a = 0; a < TOTAL_NEOPIXELS; a++) {
         ColourChannels channels = state -> colour_channel_buffer[a];

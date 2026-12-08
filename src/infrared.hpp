@@ -3,6 +3,6 @@
 
 #include "state.hpp"
 
-void respond_to_ir_input(PIO pio, int rx_sm, struct state* state);
+void respond_to_ir_input(PIO pio, int rx_sm, struct State* state);
 
 #endif /* _INFRARED_H_ */

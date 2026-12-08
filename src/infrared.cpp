@@ -96,6 +96,8 @@
 */
 
 void respond_to_ir_input(PIO pio, int rx_sm, struct State* state) {
+    uint8_t last_data;
+
     while (!pio_sm_is_rx_fifo_empty(pio, rx_sm)) {
         uint8_t rx_address, rx_data;
         uint32_t rx_frame = pio_sm_get(pio, rx_sm);
@@ -104,6 +106,12 @@ void respond_to_ir_input(PIO pio, int rx_sm, struct State* state) {
 
         // Workaround to enable support for second non-NEC remote.
         uint8_t data = isProperNEC ? rx_data : (rx_frame >> 24) & 0xFF;
+
+        if (data == last_data) {
+            continue;
+        }
+
+        last_data = data;      
 
         switch(data) {
             // On Button
@@ -143,9 +151,61 @@ void respond_to_ir_input(PIO pio, int rx_sm, struct State* state) {
                 break;
 
             // TODO: Discrete Rainbow mode(s)
-            // TODO: Contiuous Rainbow mode(s)
+            // TODO: Continuous Rainbow mode(s)
 
-            // TODO: Colour controls
+            // Colour controls
+            case 0x16: // Red
+                state->mono_colour_channels = RED;
+                break;
+
+            case 0x19: // Green
+                state->mono_colour_channels = GREEN;
+                break;
+
+            case 0x0d: // Blue
+                state->mono_colour_channels = BLUE;
+                break;
+
+            case 0x0c: // Orange
+                state->mono_colour_channels = ORANGE;
+
+            case 0x08: // Indigo
+                state->mono_colour_channels = INDIGO;
+                break;
+
+            case 0x42: // Violet
+                state->mono_colour_channels = VIOLET;
+                break;
+
+            case 0x52: // Yellow
+                state->mono_colour_channels = YELLOW;
+                break;
+
+            case 0x4a: // White + Full Brightness
+                state->mono_colour_channels = WHITE;
+                state->max_brightness = MAX_BRIGHTNESS;
+                break;
+
+            case 0x46: // White + Dimmed brightness
+                state->mono_colour_channels = WHITE;
+                state->max_brightness = DIM_BRIGHTNESS;
+                break;
+
+            case 0x18: // Light Green
+                state->mono_colour_channels = LIGHT_GREEN;
+                break;
+
+            case 0x5e: // Light Blue
+                state->mono_colour_channels = LIGHT_BLUE;
+                break;
+
+            case 0x5a: // Lightest Blue
+                state->mono_colour_channels = LIGHTEST_BLUE;
+                break;
+
+            case 0x1c: // Light Orange
+                state->mono_colour_channels = LIGHT_ORANGE;
+                break;
         }
     }
 }

@@ -9,17 +9,31 @@
 #include "drawing/draw_buffer.hpp"
 
 #include "animation.hpp"
-#include "animations/simple.hpp"
-#include "animations/ephemeral.hpp"
+
 #include "animations/ring_spinner.hpp"
-#include "animations/ring_wiper.hpp"
+
+#include "animations/polar_oscillator.hpp"
+#include "animations/rainbow_polar_oscillator.hpp"
+#include "animations/polar_flower.hpp"
+
+#include "animations/pac_man.hpp"
+
+#include "animations/eye/eye-rollup.hpp"
 
 // Copied from pico-examples
 #include "nec_receive_library/nec_receive.c"
 
-#ifndef IR_RX_GPIO_PIN
-#define IR_RX_GPIO_PIN 5
-#endif
+/*
+
+    TODO: Implement Rollups
+
+    TODO: Make transition animations like wipes that don't clear the buffer
+
+    TODO: Make an effects animation that copies the buffer and then rotates it
+    over time
+
+
+*/
 
 /*
 
@@ -36,9 +50,6 @@
     
 */
 
-// TODO: WS2812 support
-
-// TODO: implement new "tick" animation support including chained animations
 /*
 
     Animation manager should have a linked list representing the sub-segments.
@@ -49,23 +60,13 @@
 */
 
 
-// TODO: Delay initial startup to make it easier to put the unit in bootsel mode
-// before it tries to power the lights.
-
-// TODO: startup animation should be an eye opening and looking around, then closing.
-
-// TODO: adapt work from hex unit, including polar coordinates for all lights
-
-// TODO: Pass state to animations so they can respect the brightness and other
-// common state variables.
-
 struct State state = {
     .keep_running = true,
     .is_lit = true,
     .max_brightness = 50,
     .ms_between_ticks = 20, // Max 50 FPS
 
-    .mono_colour_channels = { 255, 0, 0}
+    .mono_colour_channels = { 0, 0, 255 }
 };
 
 
@@ -91,28 +92,38 @@ int main() {
 
     setup();
 
-    // TODO: Add startup animation to rollup
+    RingSpinnerAnimation ring_spin_animation = RingSpinnerAnimation(5, false);
 
-    SimpleAnimation simple_animation = SimpleAnimation();
-    RingSpinAnimation ring_spin_animation = RingSpinAnimation(5, false);
+    PolarOscillatorAnimation polar_oscillator_animation = PolarOscillatorAnimation();
 
-    RingWiperAnimation ring_wiper_animation = RingWiperAnimation(2, false);
+    RainbowPolarOscillatorAnimation rainbow_polar_oscillator_animation = RainbowPolarOscillatorAnimation();
 
+    PolarFlowerAnimation polar_flower_animation = PolarFlowerAnimation();
 
-    EphemeralAnimation ephemeral_animation = EphemeralAnimation();
+    PacManAnimation pac_man_animation = PacManAnimation();
+
+    EyeRollupAnimation eye_rollup_animation = EyeRollupAnimation();
 
     AnimationPlayer player = AnimationPlayer();
 
-    player.addAnimation(&simple_animation);
     player.addAnimation(&ring_spin_animation);
-    player.addAnimation(&ring_wiper_animation);
-    player.addAnimation(&ephemeral_animation);
 
+    player.addAnimation(&polar_oscillator_animation);
+
+    player.addAnimation(&pac_man_animation);
+
+    player.addAnimation(&rainbow_polar_oscillator_animation);
+
+    player.addAnimation(&polar_flower_animation);
+
+    // Startup animation
+    player.addAnimation(&eye_rollup_animation);
 
     while (state.keep_running) {
         // Check for any IR inputs
-        // respond_to_ir_input(pio, rx_sm, &state);
 
+        // If this is enable, there are eventual hangs.
+        // respond_to_ir_input(pio, rx_sm, &state);
 
         if (state.is_lit) {
             // Update the current animation let it draw to the state's buffer.

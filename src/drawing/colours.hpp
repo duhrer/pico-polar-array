@@ -17,9 +17,26 @@ struct ColourChannels channelsFromColour(uint32_t colour) {
     return colourChannels;
 }
 
+struct ColourChannels scaleColourChannels(struct ColourChannels originalChannels, int percentage) {
+    struct ColourChannels scaledColourChannels;
+
+    scaledColourChannels.r = originalChannels.r * percentage / 100;
+    scaledColourChannels.g = originalChannels.g * percentage / 100;
+    scaledColourChannels.b = originalChannels.b * percentage / 100;
+
+    return scaledColourChannels;
+}
+
 // Return the full colour, scaled to the current brightness.
 uint32_t scaledColourFromChannels(struct State* state, struct ColourChannels channels) {
-    uint32_t colour = (channels.r << 24) | (channels.r << 16) | (channels.g << 8) | channels.b;
+
+    int brightness_percentage = (100 * (state->max_brightness) / 255);
+
+    struct ColourChannels scaledColourChannels = scaleColourChannels(channels, brightness_percentage);
+
+    // WW RR GG BB, and the convention is to set WW equal to RR if there are
+    // only three channels.
+    uint32_t colour = (scaledColourChannels.r << 24) | (scaledColourChannels.r << 16) | (scaledColourChannels.g << 8) | scaledColourChannels.b;
 
     return colour;
 }

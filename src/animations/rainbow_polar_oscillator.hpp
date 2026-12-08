@@ -27,8 +27,7 @@ class RainbowPolarOscillatorAnimation : public Animation {
     public:
         bool animate(struct State *state) override {
             cycles++;
-            if (cycles >= 360) {
-                clear_buffer(state);
+            if (cycles >= 120) {
                 cycles = 0;
                 return false;
             }
@@ -58,21 +57,17 @@ class RainbowPolarOscillatorAnimation : public Animation {
             for (int a = 0; a < 6; a++) {
                 ColourChannels colourChannels;
 
-                if (cycles < 180) {
-                    switch(a % 3) {
-                        case 0:
-                            colourChannels = scaled_red;
-                            break;
-                        case 1:
-                            colourChannels = scaled_blue;
-                            break;
-                        case 2:
-                            colourChannels = scaled_green;
-                            break;
-                    }
-                }
-                else {
-                    colourChannels = scaled_white;
+
+                switch(a % 3) {
+                    case 0:
+                        colourChannels = scaled_red;
+                        break;
+                    case 1:
+                        colourChannels = scaled_blue;
+                        break;
+                    case 2:
+                        colourChannels = scaled_green;
+                        break;
                 }
 
                 struct PolarCoords single_body_coords = { coords.radius, coords.angle + (60 * a)};

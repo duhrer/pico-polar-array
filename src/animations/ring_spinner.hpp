@@ -24,7 +24,6 @@ class RingSpinnerAnimation : public Animation {
         bool animate(struct State *state) override {
             cycles++;
             if (cycles >= 120) {
-                clear_buffer(state);
                 cycles = 0;
                 return false;
             }

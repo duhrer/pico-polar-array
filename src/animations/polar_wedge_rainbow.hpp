@@ -34,7 +34,6 @@ class PolarWedgeRainbowAnimation : public Animation {
             cycles++;
             // Run for two "laps"
             if (cycles >= 720) {
-                clear_buffer(state);
                 cycles = 0;
                 return false;
             }

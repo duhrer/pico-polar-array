@@ -20,6 +20,12 @@
 
 #include "animations/eye/eye-rollup.hpp"
 
+#include "animations/transitions/transition-wipe.hpp"
+#include "animations/transitions/transition-ring-out.hpp"
+#include "animations/transitions/transition-ring-in.hpp"
+
+#include "animations/effects/effects-wormhole.hpp"
+
 // Copied from pico-examples
 #include "nec_receive_library/nec_receive.c"
 
@@ -92,6 +98,14 @@ int main() {
 
     setup();
 
+    // Transitions reused between various animations...
+    TransitionWipeAnimation transition_wipe_animation = TransitionWipeAnimation();
+    TransitionRingOutAnimation transition_ring_out_animation = TransitionRingOutAnimation();
+    TransitionRingInAnimation transion_ring_in_animation = TransitionRingInAnimation();
+
+    // Effects use to distort the final results of the previous animation
+    EffectsWormholeAnimation effects_wormhole_animation = EffectsWormholeAnimation();
+
     RingSpinnerAnimation ring_spin_animation = RingSpinnerAnimation(5, false);
 
     PolarOscillatorAnimation polar_oscillator_animation = PolarOscillatorAnimation();
@@ -106,13 +120,25 @@ int main() {
 
     AnimationPlayer player = AnimationPlayer();
 
+    player.addAnimation(&transition_wipe_animation);
+
     player.addAnimation(&ring_spin_animation);
+
+    player.addAnimation(&transition_ring_out_animation);
 
     player.addAnimation(&polar_oscillator_animation);
 
+    player.addAnimation(&transion_ring_in_animation);
+
     player.addAnimation(&pac_man_animation);
 
+    player.addAnimation(&transition_ring_out_animation);
+
+    player.addAnimation(&effects_wormhole_animation);
+
     player.addAnimation(&rainbow_polar_oscillator_animation);
+
+    player.addAnimation(&transition_wipe_animation);
 
     player.addAnimation(&polar_flower_animation);
 

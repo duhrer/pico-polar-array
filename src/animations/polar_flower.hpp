@@ -49,9 +49,7 @@ class PolarFlowerAnimation : public Animation {
                 petal_scaled_colour = scaleColourChannels(petal_colour, 50);
             }
 
-            // Run for one "lap"
-            if (cycles >= 360) {
-                clear_buffer(state);
+            if (cycles >= 120) {
                 cycles = 0;
                 return false;
             }

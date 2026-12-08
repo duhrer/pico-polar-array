@@ -29,7 +29,6 @@ class PacManAnimation : public Animation {
             cycles++;
 
             if (cycles >= 240) {
-                clear_buffer(state);
                 cycles = 0;
                 mouth_angle = 50;
                 return false;

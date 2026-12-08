@@ -19,7 +19,6 @@ class SimpleAnimation : public Animation {
                 return true;
             }
             else {
-                clear_buffer(state);
                 pixel_index = -1;
                 return false;
             }

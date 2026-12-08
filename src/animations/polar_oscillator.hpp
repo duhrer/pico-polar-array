@@ -23,8 +23,7 @@ class PolarOscillatorAnimation : public Animation {
         bool animate(struct State *state) override {
             cycles++;
 
-            if (cycles >= 240) {
-                clear_buffer(state);
+            if (cycles >= 180) {
                 cycles = 0;
                 return false;
             }

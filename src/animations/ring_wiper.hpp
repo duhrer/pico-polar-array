@@ -17,7 +17,6 @@ class RingWiperAnimation : public Animation {
         bool animate(struct State *state) override {
             cycles++;
             if (cycles >= 240) {
-                clear_buffer(state);
                 cycles = 0;
                 return false;
             }

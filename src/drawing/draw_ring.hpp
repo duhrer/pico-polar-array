@@ -45,13 +45,8 @@ void setRingPixelColourChannels(struct State *state, struct ColourChannels colou
 
     int pixel_index = ring_def.start_index + pixelIndex;
     if (pixel_index <= ring_def.end_index) {
-        if (mode == MIX_COLOURS) {
-            ColourChannels mixed_colour_channels = sumChannelColours(state->colour_channel_buffer[pixel_index], colour_channels);
-            state->colour_channel_buffer[pixel_index] = mixed_colour_channels;
-        }
-        else {
-            state->colour_channel_buffer[pixel_index] = colour_channels;
-        }
+        ColourChannels mixed_colour_channels = mixChannelColours(state->colour_channel_buffer[pixel_index], colour_channels, mode);
+        state->colour_channel_buffer[pixel_index] = mixed_colour_channels;
     }
 }
 
@@ -70,18 +65,30 @@ struct ColourChannels getRingPixelColourChannels(struct State *state, int ringIn
     return BLACK;
 }
 
-void fillRing(struct State *state, struct ColourChannels colourChannels, int ringIndex) {
+void fillRing(struct State *state, struct ColourChannels colourChannels, int ringIndex, ColourMixMode mode) {
     RingDef ring_def = ring_defs[ringIndex];
     for (int pixel_index = ring_def.start_index; pixel_index <= ring_def.end_index; pixel_index++) {
-        state->colour_channel_buffer[pixel_index] = colourChannels;
+        ColourChannels mixed_colour = mixChannelColours(state->colour_channel_buffer[pixel_index], colourChannels, mode);
+        state->colour_channel_buffer[pixel_index] = mixed_colour;
     }    
 }
 
-void fillRingSection(struct State *state, struct ColourChannels colourChannels, int ringIndex, int startPixelIndex, int endPixelIndex) {
+
+void fillRing(struct State *state, struct ColourChannels colourChannels, int ringIndex) {
+    fillRing(state, colourChannels, ringIndex, REPLACE_COLOURS);
+}
+
+void fillRingSection(struct State *state, struct ColourChannels colourChannels, int ringIndex, int startPixelIndex, int endPixelIndex, ColourMixMode mode) {
     RingDef ring_def = ring_defs[ringIndex];
     for (int pixel_index = ring_def.start_index + startPixelIndex; pixel_index <= ring_def.start_index + endPixelIndex; pixel_index++) {
-        state->colour_channel_buffer[pixel_index] = colourChannels;
+        ColourChannels mixed_colour = mixChannelColours(state->colour_channel_buffer[pixel_index], colourChannels, mode);
+        state->colour_channel_buffer[pixel_index] = mixed_colour;
     }        
 }
+
+void fillRingSection(struct State *state, struct ColourChannels colourChannels, int ringIndex, int startPixelIndex, int endPixelIndex) {
+    fillRingSection(state, colourChannels, ringIndex, startPixelIndex, endPixelIndex, REPLACE_COLOURS);
+}
+
 
 #endif /* _DRAW_RING_H_ */

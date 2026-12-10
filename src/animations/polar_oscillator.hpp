@@ -12,7 +12,7 @@
 
 class PolarOscillatorAnimation : public Animation {
     private:
-        struct PolarCoords coords = { 4.0, 0 };
+        PolarCoords coords = { 4.0, 0 };
 
         int cycles = 0;
 
@@ -49,8 +49,8 @@ class PolarOscillatorAnimation : public Animation {
 
             struct ColourChannels scaledColour = scaleColourChannels(state->mono_colour_channels, 33);
 
-            struct PolarCoords second_body = { coords.radius, coords.angle + 120 };
-            struct PolarCoords third_body = { coords.radius, coords.angle + 240 };
+            PolarCoords second_body = { coords.radius, coords.angle + 120 };
+            PolarCoords third_body = { coords.radius, coords.angle + 240 };
 
             fillPolarCircle(state, scaledColour, &coords, fill_radius);
             fillPolarCircle(state, scaledColour, &second_body, fill_radius);

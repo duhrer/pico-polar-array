@@ -10,6 +10,10 @@ class EffectsWormholeAnimation : public Animation {
     private:
         int cycles = -1;
     public:
+        EffectsWormholeAnimation() {
+            ticks_per_frame = 5;
+        };
+
         bool animate(struct State *state) override {
             cycles++;
 

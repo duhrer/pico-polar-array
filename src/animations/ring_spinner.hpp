@@ -12,7 +12,7 @@
 class RingSpinnerAnimation : public Animation {
     private:
         int pixel_offsets[9] = { 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-        int cycles = 0;
+        int cycles = -1;
     public:
 
         RingSpinnerAnimation(int ticks, bool ephemeral) : Animation (ticks, ephemeral) {           
@@ -24,7 +24,7 @@ class RingSpinnerAnimation : public Animation {
         bool animate(struct State *state) override {
             cycles++;
             if (cycles >= 120) {
-                cycles = 0;
+                cycles = -1;
                 return false;
             }
             else {
@@ -49,7 +49,7 @@ class RingSpinnerAnimation : public Animation {
             ColourChannels scaled_colour_channels = scaleColourChannels(state->mono_colour_channels, 10);
 
             // Ring 0 is constantly lit.
-            setRingPixelColourChannels(state, scaled_colour_channels, 0, 0, MIX_COLOURS);
+            setRingPixelColourChannels(state, scaled_colour_channels, 0, 0, SUM_COLOURS);
 
             // Everything else moves
             for (int ring_index = 1; ring_index < 9; ring_index++) {
@@ -60,8 +60,8 @@ class RingSpinnerAnimation : public Animation {
 
                 int second_ring_pixel_index = (ring_pixel_index + (ring_length/2)) % ring_length;
 
-                setRingPixelColourChannels(state, scaled_colour_channels, ring_index, ring_pixel_index, MIX_COLOURS);    
-                setRingPixelColourChannels(state, scaled_colour_channels, ring_index, second_ring_pixel_index, MIX_COLOURS);                                
+                setRingPixelColourChannels(state, scaled_colour_channels, ring_index, ring_pixel_index, SUM_COLOURS);    
+                setRingPixelColourChannels(state, scaled_colour_channels, ring_index, second_ring_pixel_index, SUM_COLOURS);                                
             }
         };
 };

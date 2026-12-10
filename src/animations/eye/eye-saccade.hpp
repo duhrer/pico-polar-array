@@ -12,12 +12,12 @@ class EyeSaccadeAnimation : public Animation {
     private:
         int cycles = -1;
 
-        struct PolarCoords white_centre = { 0.0, 0.0 };
+        PolarCoords white_centre = { 0.0, 0.0 };
 
-        struct PolarCoords pupil_centre = { 0.0, 180.0 };
+        PolarCoords pupil_centre = { 0.0, 180.0 };
 
         // relative to pupil centre
-        struct PolarCoords gleam = { 1, 315.0 };
+        PolarCoords gleam = { 1, 315.0 };
     public:
 
         bool animate(struct State *state) override {
@@ -67,7 +67,7 @@ class EyeSaccadeAnimation : public Animation {
             fillPolarCircle(state, BLACK, &pupil_centre, 3, REPLACE_COLOURS);
 
             // The gleam is relative to the pupil centre
-            struct PolarCoords gleam_relative_to_centre = combinePolarCoordinates(&pupil_centre, &gleam);
+            PolarCoords gleam_relative_to_centre = combinePolarCoordinates(&pupil_centre, &gleam);
 
             fillPolarCircle(state, WHITE, &gleam_relative_to_centre, 0.5, REPLACE_COLOURS);
         };

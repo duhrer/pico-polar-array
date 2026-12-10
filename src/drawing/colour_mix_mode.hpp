@@ -2,8 +2,9 @@
 #define _COLOUR_MIX_MODE_H_
 
 enum ColourMixMode {
-    MIX_COLOURS,
-    REPLACE_COLOURS
+    SUM_COLOURS,
+    REPLACE_COLOURS,
+    AVERAGE_COLOURS
 };
 
 #endif /* _COLOUR_MIX_MODE_H_ */

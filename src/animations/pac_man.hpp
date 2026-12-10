@@ -12,7 +12,7 @@
 
 class PacManAnimation : public Animation {
     private:
-        struct PolarCoords dotCoords[2] = { {7.0, 0}, {10.0, 0} };
+        PolarCoords dotCoords[2] = { {7.0, 0}, {10.0, 0} };
 
         int cycles = 0;
 
@@ -57,7 +57,7 @@ class PacManAnimation : public Animation {
 
             // Draw dots 
             for (int index = 0; index < 2; index++) {
-                struct PolarCoords singleDot = { dotCoords[index].radius - ((cycles/6) % 3), dotCoords[index].angle};
+                PolarCoords singleDot = { dotCoords[index].radius - ((cycles/6) % 3), dotCoords[index].angle};
                 fillPolarCircle(state, WHITE, &singleDot, 0.5);
             }
 

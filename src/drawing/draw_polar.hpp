@@ -9,14 +9,20 @@
 
 // "Polar" layout, where positions are tracked in terms of the distance
 // (radius) and direction (angle) relative to cell 18.
-struct PolarCoords {
-    double radius;
-    double angle;
+class PolarCoords {
+    public:
+        double radius;
+        double angle;
+
+        PolarCoords(double radius, double angle) {
+            this->radius = radius;
+            this->angle = angle;
+        };
 };
 
 // Lookup table for polar coordinates for all pixels. Radius is the distance
 // from the midpoint, which in our case is the number of rings from the centre.
-const struct PolarCoords polar_coordinates[241] =
+const PolarCoords polar_coordinates[241] =
 {
     // First (outer) ring, 60 pixels, 6 degrees apart
     { 8.0,   0 }, { 8.0,   6 }, { 8.0,  12 }, { 8.0,  18 },
@@ -101,7 +107,7 @@ const struct PolarCoords polar_coordinates[241] =
 
 // combine a standard set of coordinates relative to the centre of the unit with
 // a second set of coordinates that orbits that point.
-struct PolarCoords combinePolarCoordinates(struct PolarCoords *primary, struct PolarCoords *secondary) {
+PolarCoords combinePolarCoordinates(PolarCoords *primary, PolarCoords *secondary) {
 
     // Combine them by converting to idealised cartesian coordinates.
     double primary_radians = primary -> angle * (M_PI / 180);
@@ -122,11 +128,11 @@ struct PolarCoords combinePolarCoordinates(struct PolarCoords *primary, struct P
     double combined_radians = atan2(yc, xc);
     double combined_angle = combined_radians * 180 / M_PI;
 
-    struct PolarCoords combinedCoords = { combined_radius, combined_angle };
+    PolarCoords combinedCoords = { combined_radius, combined_angle };
     return combinedCoords;
 }
 
-void fillPolarCircle(struct State *state, struct ColourChannels colourChannels, struct PolarCoords *coords, double fill_radius, ColourMixMode mode) {
+void fillPolarCircle(struct State *state, struct ColourChannels colourChannels, PolarCoords *coords, double fill_radius, ColourMixMode mode) {
     double radians = coords -> angle * (M_PI / 180);
 
     // Anything totally out of bounds we can just skip
@@ -198,21 +204,15 @@ void fillPolarCircle(struct State *state, struct ColourChannels colourChannels, 
 
                 struct ColourChannels scaledColourChannels = scaleColourChannels(colourChannels, percentage_in_cell);
 
-                if (mode == MIX_COLOURS) {
-                    struct ColourChannels mixedColourChannels = sumChannelColours(state->colour_channel_buffer[index], scaledColourChannels);
-
-                    state->colour_channel_buffer[index] = mixedColourChannels;
-                }
-                else {
-                    state->colour_channel_buffer[index] = scaledColourChannels;
-                }
+                struct ColourChannels mixedColourChannels = mixChannelColours(state->colour_channel_buffer[index], scaledColourChannels, mode);
+                state->colour_channel_buffer[index] = mixedColourChannels;
             }
         }
     }
 }
 
-void fillPolarCircle(struct State *state, struct ColourChannels colourChannels, struct PolarCoords *coords, double fill_radius) {
-    fillPolarCircle(state, colourChannels, coords, fill_radius, MIX_COLOURS);
+void fillPolarCircle(struct State *state, struct ColourChannels colourChannels, PolarCoords *coords, double fill_radius) {
+    fillPolarCircle(state, colourChannels, coords, fill_radius, SUM_COLOURS);
 }
 
 double standardise_angle(double angle) {
@@ -260,23 +260,18 @@ void fillPolarWedge(struct State *state, struct ColourChannels channels, double 
         }
 
         if (pixel_is_in_wedge) {
-            if (mode == MIX_COLOURS) {
-                struct ColourChannels mixedColourChannels = sumChannelColours(state->colour_channel_buffer[index], channels);
-                state->colour_channel_buffer[index] = mixedColourChannels;
-            }
-            else {
-                state->colour_channel_buffer[index] = channels;
-            }
+            struct ColourChannels mixedColourChannels = mixChannelColours(state->colour_channel_buffer[index], channels, mode);
+            state->colour_channel_buffer[index] = mixedColourChannels;
         }
     }
 }
 
 void fillPolarWedge(struct State *state, struct ColourChannels channels, double start_angle, double end_angle) {
-    fillPolarWedge(state, channels, start_angle, end_angle, 0.0, 8.0, MIX_COLOURS);
+    fillPolarWedge(state, channels, start_angle, end_angle, 0.0, 8.0, SUM_COLOURS);
 }
 
 void fillPolarWedge(struct State *state, struct ColourChannels channels, double start_angle, double end_angle, double start_radius, double end_radius) {
-    fillPolarWedge(state, channels, start_angle, end_angle, start_radius, end_radius, MIX_COLOURS);
+    fillPolarWedge(state, channels, start_angle, end_angle, start_radius, end_radius, SUM_COLOURS);
 }
 
 void fillPolarWedge(struct State *state, struct ColourChannels channels, double start_angle, double end_angle, ColourMixMode mode) {
@@ -318,20 +313,15 @@ void fillPolarArc(struct State *state, struct ColourChannels channels, double st
 
 
             if (pixel_is_in_wedge) {
-                if (mode == MIX_COLOURS) {
-                    struct ColourChannels mixedColourChannels = sumChannelColours(state->colour_channel_buffer[index], channels);
-                    state->colour_channel_buffer[index] = mixedColourChannels;
-                }
-                else {
-                    state->colour_channel_buffer[index] = channels;
-                }
+                struct ColourChannels mixedColourChannels = mixChannelColours(state->colour_channel_buffer[index], channels, mode);
+                state->colour_channel_buffer[index] = mixedColourChannels;
             }
         }
     }
 }
 
 void fillPolarArc(struct State *state, struct ColourChannels channels, double start_angle, double end_angle, double radius) {
-    fillPolarArc(state, channels, start_angle, end_angle, radius, MIX_COLOURS);
+    fillPolarArc(state, channels, start_angle, end_angle, radius, SUM_COLOURS);
 }
 
 #endif /* _DRAW_POLAR_H_ */

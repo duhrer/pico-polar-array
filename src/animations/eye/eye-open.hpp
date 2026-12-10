@@ -12,17 +12,18 @@ class EyeOpenAnimation : public Animation {
     private:
         int cycles = 0;
 
-        struct PolarCoords centre = { 0.0, 0.0 };
-        struct PolarCoords gleam = { 1, 315.0 };
-        struct PolarCoords upper_lid = { 25.0, 270.0 };
-        struct PolarCoords lower_lid = { 30.0, 90.0 };
+        PolarCoords centre = { 0.0, 0.0 };
+        PolarCoords gleam = { 1, 315.0 };
+        PolarCoords upper_lid = { 25.0, 270.0 };
+        PolarCoords lower_lid = { 30.0, 90.0 };
 
         double eyelid_radius = 40;
     public:
 
         bool animate(struct State *state) override {
             cycles++;
-            if (cycles >= 40) {
+            if (cycles > 40) {
+
                 cycles = 0;
                 upper_lid.radius = 25;
                 lower_lid.radius = 30;
@@ -39,8 +40,6 @@ class EyeOpenAnimation : public Animation {
         };
 
         void draw(struct State *state)  override {
-            clear_buffer(state);
-
             // Whites of the eye
             fillPolarCircle(state, WHITE, &centre, 9, REPLACE_COLOURS);
 

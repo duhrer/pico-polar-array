@@ -14,7 +14,7 @@
 
 class PolarWedgeRainbowAnimation : public Animation {
     private:
-        struct PolarCoords coords = { 4.0, 0 };
+        PolarCoords coords = { 4.0, 0 };
 
         int cycles = 0;
 

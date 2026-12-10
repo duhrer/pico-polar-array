@@ -10,11 +10,9 @@
 #include "../drawing/draw_polar.hpp"
 #include "../drawing/colours.hpp"
 
-// Simple animation to test the polar "wedge" drawing functions.
-
 class PolarFlowerAnimation : public Animation {
     private:
-        struct PolarCoords centre_coords = { 0.0, 0 };
+        PolarCoords centre_coords = { 0.0, 0 };
 
         int cycles = -1;
 
@@ -24,9 +22,8 @@ class PolarFlowerAnimation : public Animation {
 
         double petal_angle = 360.0 / petals;
 
-        ColourChannels centre_colour = { 255, 0, 0 };
+        ColourChannels centre_colour = { 255, 0, 255 };
         ColourChannels petal_colour = { 0, 255, 0 };
-        ColourChannels petal_scaled_colour = scaleColourChannels(petal_colour, 50);
 
     public:
         bool animate(struct State *state) override {
@@ -35,18 +32,12 @@ class PolarFlowerAnimation : public Animation {
             // Pick random colours on startup.
             if (cycles % 10 == 0) {
                 centre_colour = {
-                    rand() % 256,
-                    rand() % 256,
-                    rand() % 256
+                    (uint8_t) (rand() % 256),
+                    (uint8_t) (rand() % 256),
+                    (uint8_t) (rand() % 256)
                 };
 
-                petal_colour = {
-                    255 - centre_colour.r,
-                    255 - centre_colour.g,
-                    255 - centre_colour.b
-                };
-
-                petal_scaled_colour = scaleColourChannels(petal_colour, 50);
+                petal_colour = invertColour(centre_colour);
             }
 
             if (cycles >= 120) {
@@ -69,17 +60,17 @@ class PolarFlowerAnimation : public Animation {
                 double angle = start_angle + (petal_angle * a);
 
                 // The circular part of the "petal"
-                struct PolarCoords petal_sphere_coords = { 7.0, angle };
+                PolarCoords petal_sphere_coords = { 7.0, angle };
                 fillPolarCircle(state, petal_colour, &petal_sphere_coords, 2.0, REPLACE_COLOURS);
 
 
                 // The tapered part of the "petal"
                 double petal_start_angle = angle - 15;
                 double petal_end_angle = angle + 15;
-                fillPolarWedge(state, petal_scaled_colour, petal_start_angle, petal_end_angle, 4, 5, REPLACE_COLOURS);
+                fillPolarWedge(state, petal_colour, petal_start_angle, petal_end_angle, 4, 5, AVERAGE_COLOURS);
 
                 // The centre of the flower
-                fillPolarCircle(state, centre_colour, &centre_coords, 2.5, REPLACE_COLOURS);
+                fillPolarCircle(state, centre_colour, &centre_coords, 2.5, AVERAGE_COLOURS);
             }
         };
 };

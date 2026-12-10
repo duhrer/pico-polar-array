@@ -14,6 +14,8 @@
 
 #include "animations/polar_oscillator.hpp"
 #include "animations/rainbow_polar_oscillator.hpp"
+#include "animations/rainbow_polar_distorted.hpp"
+
 #include "animations/polar_flower.hpp"
 
 #include "animations/pac_man.hpp"
@@ -23,48 +25,14 @@
 #include "animations/transitions/transition-wipe.hpp"
 #include "animations/transitions/transition-ring-out.hpp"
 #include "animations/transitions/transition-ring-in.hpp"
+#include "animations/transitions/transition-pause.hpp"
+#include "animations/transitions/transition-polar-mix-out.hpp"
 
 #include "animations/effects/effects-wormhole.hpp"
+#include "animations/effects/effects-reverse-wormhole.hpp"
 
 // Copied from pico-examples
 #include "nec_receive_library/nec_receive.c"
-
-/*
-
-    TODO: Implement Rollups
-
-    TODO: Make transition animations like wipes that don't clear the buffer
-
-    TODO: Make an effects animation that copies the buffer and then rotates it
-    over time
-
-
-*/
-
-/*
-
-    TODO: IR support, including:
-
-    1. On (triggers on animation)
-    2. Off (triggers off animation)
-    3. Brightness Up
-    4. Brightness Down
-    5. Speed Increase?
-    6. Solid colour, perhaps hit it again to pulse in, out
-    7. Continuous colour cycling, hit again for other modes
-    8. Discrete colour cycling, hit again for other modes, such as wiping
-    
-*/
-
-/*
-
-    Animation manager should have a linked list representing the sub-segments.
-
-    Rollup animations could seamlessly deliver their "children" one frame at a
-    time to the manager, so the manager is always just like "next frame".
-
-*/
-
 
 struct State state = {
     .keep_running = true,
@@ -72,7 +40,9 @@ struct State state = {
     .max_brightness = 50,
     .ms_between_ticks = 20, // Max 50 FPS
 
-    .mono_colour_channels = { 0, 0, 255 }
+    .mono_colour_channels = { 0, 0, 255 },
+
+    .colour_channel_buffer = { { 0, 0, 0 } }
 };
 
 
@@ -101,46 +71,53 @@ int main() {
     // Transitions reused between various animations...
     TransitionWipeAnimation transition_wipe_animation = TransitionWipeAnimation();
     TransitionRingOutAnimation transition_ring_out_animation = TransitionRingOutAnimation();
-    TransitionRingInAnimation transion_ring_in_animation = TransitionRingInAnimation();
+    TransitionRingInAnimation transition_ring_in_animation = TransitionRingInAnimation();
+    TransitionPause transition_one_second_pause = TransitionPause(1000);
+    TransitionPolarMixOutAnimation transition_polar_mix_to_black = TransitionPolarMixOutAnimation();
 
     // Effects use to distort the final results of the previous animation
     EffectsWormholeAnimation effects_wormhole_animation = EffectsWormholeAnimation();
+    EffectsReverseWormholeAnimation effects_reverse_wormhole_animation = EffectsReverseWormholeAnimation();
 
     RingSpinnerAnimation ring_spin_animation = RingSpinnerAnimation(5, false);
 
     PolarOscillatorAnimation polar_oscillator_animation = PolarOscillatorAnimation();
 
-    RainbowPolarOscillatorAnimation rainbow_polar_oscillator_animation = RainbowPolarOscillatorAnimation();
+    RainbowPolarDistortedAnimation rainbow_polar_oscillator_animation = RainbowPolarDistortedAnimation();
 
     PolarFlowerAnimation polar_flower_animation = PolarFlowerAnimation();
 
     PacManAnimation pac_man_animation = PacManAnimation();
 
+    RainbowPolarDistortedAnimation rainbow_polar_distorted_animation = RainbowPolarDistortedAnimation();
+
     EyeRollupAnimation eye_rollup_animation = EyeRollupAnimation();
 
     AnimationPlayer player = AnimationPlayer();
 
-    player.addAnimation(&transition_wipe_animation);
-
-    player.addAnimation(&ring_spin_animation);
-
     player.addAnimation(&transition_ring_out_animation);
-
     player.addAnimation(&polar_oscillator_animation);
 
-    player.addAnimation(&transion_ring_in_animation);
-
+    player.addAnimation(&transition_ring_in_animation);
     player.addAnimation(&pac_man_animation);
 
     player.addAnimation(&transition_ring_out_animation);
-
+    player.addAnimation(&transition_one_second_pause);
     player.addAnimation(&effects_wormhole_animation);
-
     player.addAnimation(&rainbow_polar_oscillator_animation);
 
     player.addAnimation(&transition_wipe_animation);
-
     player.addAnimation(&polar_flower_animation);
+
+    player.addAnimation(&transition_ring_in_animation);
+    player.addAnimation(&transition_one_second_pause);
+
+    player.addAnimation(&effects_reverse_wormhole_animation);
+    player.addAnimation(&rainbow_polar_distorted_animation);
+
+    player.addAnimation(&transition_polar_mix_to_black);
+    player.addAnimation(&ring_spin_animation);
+
 
     // Startup animation
     player.addAnimation(&eye_rollup_animation);
@@ -148,7 +125,22 @@ int main() {
     while (state.keep_running) {
         // Check for any IR inputs
 
-        // If this is enable, there are eventual hangs.
+        /*
+
+        TODO: Fix and test IR support, including:
+
+        1. On (triggers on animation)
+        2. Off (triggers off animation)
+        3. Brightness Up
+        4. Brightness Down
+        5. Speed Increase?
+        6. Solid colour, perhaps hit it again to pulse in, out
+        7. Continuous colour cycling, hit again for other modes
+        8. Discrete colour cycling, hit again for other modes, such as wiping
+
+        */
+
+        // If this is enabled, there are eventual hangs.
         // respond_to_ir_input(pio, rx_sm, &state);
 
         if (state.is_lit) {

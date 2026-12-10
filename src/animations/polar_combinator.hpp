@@ -19,10 +19,10 @@ class PolarCombinatorAnimation : public Animation {
     private:
         int cycles = 0;
 
-        struct PolarCoords planet = { 5.0, 45.0 };
+        PolarCoords planet = { 5.0, 45.0 };
         double planet_angle_delta = 1;
 
-        struct PolarCoords moon = { 3.0, 90 };
+        PolarCoords moon = { 3.0, 90 };
         double moon_angle_delta = 5;
     public:
 
@@ -50,17 +50,17 @@ class PolarCombinatorAnimation : public Animation {
             // TODO: Add colour logic for rainbow modes
 
             // The planets
-            struct PolarCoords second_planet = { planet.radius, planet.angle + 120 };
-            struct PolarCoords third_planet = { planet.radius, planet.angle + 240 };
+            PolarCoords second_planet = { planet.radius, planet.angle + 120 };
+            PolarCoords third_planet = { planet.radius, planet.angle + 240 };
 
             fillPolarCircle(state, WHITE, &planet, 0.5);
             fillPolarCircle(state, WHITE, &second_planet, 0.5);
             fillPolarCircle(state, WHITE, &third_planet, 0.5);
 
             // The moons
-            struct PolarCoords first_moon = combinePolarCoordinates(&planet, &moon);
-            struct PolarCoords second_moon = combinePolarCoordinates(&second_planet, &moon);
-            struct PolarCoords third_moon = combinePolarCoordinates(&third_planet, &moon);
+            PolarCoords first_moon = combinePolarCoordinates(&planet, &moon);
+            PolarCoords second_moon = combinePolarCoordinates(&second_planet, &moon);
+            PolarCoords third_moon = combinePolarCoordinates(&third_planet, &moon);
             fillPolarCircle(state, RED, &first_moon, 0.5);
             fillPolarCircle(state, RED, &second_moon, 0.5);
             fillPolarCircle(state, RED, &third_moon, 0.5);

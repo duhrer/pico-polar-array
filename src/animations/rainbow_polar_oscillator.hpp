@@ -12,9 +12,9 @@
 
 class RainbowPolarOscillatorAnimation : public Animation {
     private:
-        struct PolarCoords coords = { 4.0, 0 };
+        PolarCoords coords = { 4.0, 0 };
 
-        int cycles = 0;
+        int cycles = -1;
 
         int max_distance_from_centre = 12;
         double fill_radius = 3;
@@ -28,7 +28,7 @@ class RainbowPolarOscillatorAnimation : public Animation {
         bool animate(struct State *state) override {
             cycles++;
             if (cycles >= 120) {
-                cycles = 0;
+                cycles = -1;
                 return false;
             }
             else {
@@ -70,7 +70,7 @@ class RainbowPolarOscillatorAnimation : public Animation {
                         break;
                 }
 
-                struct PolarCoords single_body_coords = { coords.radius, coords.angle + (60 * a)};
+                PolarCoords single_body_coords = { coords.radius, coords.angle + (60 * a)};
 
                 fillPolarCircle(state, colourChannels, &single_body_coords, fill_radius);
             }

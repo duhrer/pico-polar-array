@@ -6,6 +6,7 @@
 #include <math.h>
 
 #include "colour_channels.hpp"
+#include "colour_mix_mode.hpp"
 
 struct ColourChannels channelsFromColour(uint32_t colour) {
 
@@ -41,14 +42,45 @@ uint32_t scaledColourFromChannels(struct State* state, struct ColourChannels cha
     return colour;
 }
 
-struct ColourChannels sumChannelColours(struct ColourChannels colour1, struct ColourChannels colour2) {
+struct ColourChannels invertColour(struct ColourChannels original_colour) {
+    ColourChannels inverted_colour = {
+        (uint8_t) 255 - original_colour.r,
+        (uint8_t) 255 - original_colour.g,
+        (uint8_t) 255 - original_colour.b
+    };
+
+    return inverted_colour;
+}
+
+struct ColourChannels sumChannelColours(struct ColourChannels existing_colour, struct ColourChannels new_colour) {
     struct ColourChannels combined;
 
-    combined.r = fmin(colour1.r + colour2.r, MAX_BRIGHTNESS);
-    combined.g = fmin(colour1.g + colour2.g, MAX_BRIGHTNESS);
-    combined.b = fmin(colour1.b + colour2.b, MAX_BRIGHTNESS);
+    combined.r = fmin(existing_colour.r + new_colour.r, MAX_BRIGHTNESS);
+    combined.g = fmin(existing_colour.g + new_colour.g, MAX_BRIGHTNESS);
+    combined.b = fmin(existing_colour.b + new_colour.b, MAX_BRIGHTNESS);
 
     return combined;
+}
+
+struct ColourChannels averageChannelColours(struct ColourChannels existing_colour, struct ColourChannels new_colour) {
+    struct ColourChannels combined;
+
+    combined.r = (existing_colour.r + new_colour.r) / 2;
+    combined.g = (existing_colour.g + new_colour.g) / 2;
+    combined.b = (existing_colour.b + new_colour.b) / 2;
+
+    return combined;
+}
+
+struct ColourChannels mixChannelColours(struct ColourChannels existing_colour, struct ColourChannels new_colour, ColourMixMode mode) {
+    if (mode == SUM_COLOURS) {
+        return sumChannelColours(existing_colour, new_colour);
+    }
+    else if (mode == AVERAGE_COLOURS) {
+        return averageChannelColours(existing_colour, new_colour);
+    }
+
+    return new_colour;
 }
 
 #endif /* _COLOURS_H_ */

@@ -12,8 +12,8 @@ class EyeCloseAnimation : public Animation {
     private:
         int cycles = 0;
 
-        struct PolarCoords upper_lid = { 65.0, 270.0 };
-        struct PolarCoords lower_lid = { 70.0, 90.0 };
+        PolarCoords upper_lid = { 65.0, 270.0 };
+        PolarCoords lower_lid = { 70.0, 90.0 };
 
         double eyelid_radius = 40;
     public:
